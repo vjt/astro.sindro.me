@@ -1,0 +1,39 @@
+intro: "Il cielo sopra l'Italia, fotografato dal 2013 con il telescopio che avevo in quel momento. Ogni foto porta i suoi dati di scatto, e ogni foto si può usare liberamente."
+pictures: {one: "foto", other: "foto"}
+all: Tutte le foto
+type_galaxy: Galassie
+type_nebula: Nebulose
+type_remnant: Resti di supernova
+type_planetary: Nebulose planetarie
+type_globular: Ammassi globulari
+type_open: Ammassi aperti
+type_starcloud: Nubi stellari
+type_star: Stelle
+type_solar: Sistema solare
+date: Data
+year: Anno
+constellation: Costellazione
+telescope: Telescopio
+focal: Focale
+camera: Camera
+frames: Pose
+used: "{{ .used }} su {{ .taken }} usate"
+total: Posa totale
+calibration: Calibrazione
+none: nessuna
+place: Luogo
+centre: Centro
+field: Campo inquadrato
+scale: Scala
+software: Software
+processed: Elaborata
+download: Scarica a piena risoluzione
+copy: Copia i dati di scatto
+copied: Copiati
+also: Altre foto dello stesso oggetto
+older: Più vecchia
+newer: Più recente
+rights: "Foto: {{ .author }}, "
+use: "usale per quello che vuoi, basta citarmi."
+source: Codice sorgente
+missing: "Qui non c'è niente. Il cielo è dall'altra parte."

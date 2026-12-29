@@ -1,0 +1,1 @@
+{{- if .Params.year_only }}{{ .Date.Format "2006" }}{{ else }}{{ .Date | time.Format ":date_long" }}{{ end -}}

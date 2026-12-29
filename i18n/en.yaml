@@ -1,0 +1,39 @@
+intro: "The sky over Italy, photographed since 2013 with whatever telescope I had at the time. Every picture carries its shooting data, and every picture is free to use."
+pictures: {one: "picture", other: "pictures"}
+all: All pictures
+type_galaxy: Galaxies
+type_nebula: Nebulae
+type_remnant: Supernova remnants
+type_planetary: Planetary nebulae
+type_globular: Globular clusters
+type_open: Open clusters
+type_starcloud: Star clouds
+type_star: Stars
+type_solar: Solar System
+date: Date
+year: Year
+constellation: Constellation
+telescope: Telescope
+focal: Focal length
+camera: Camera
+frames: Frames
+used: "{{ .used }} of {{ .taken }} used"
+total: Total exposure
+calibration: Calibration
+none: none
+place: Place
+centre: Centre
+field: Field of view
+scale: Scale
+software: Software
+processed: Processed
+download: Download full size
+copy: Copy the shooting data
+copied: Copied
+also: Other pictures of the same object
+older: Older
+newer: Newer
+rights: "Photos: {{ .author }}, "
+use: "use them for anything, just credit me."
+source: Source code
+missing: "Nothing here. The sky is the other way."

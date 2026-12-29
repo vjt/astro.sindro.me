@@ -1,0 +1,8 @@
+{{- /* seconds -> "1 h 12 min", "6 min", "20 s" */ -}}
+{{- $s := int . -}}
+{{- if lt $s 60 -}}{{ $s }} s
+{{- else -}}
+{{- $h := div $s 3600 }}{{ $m := div (mod $s 3600) 60 }}{{ $r := mod $s 60 -}}
+{{- $p := slice }}{{ with $h }}{{ $p = $p | append (printf "%d h" .) }}{{ end }}{{ with $m }}{{ $p = $p | append (printf "%d min" .) }}{{ end }}{{ with $r }}{{ if lt $s 600 }}{{ $p = $p | append (printf "%d s" .) }}{{ end }}{{ end -}}
+{{- delimit $p " " -}}
+{{- end -}}

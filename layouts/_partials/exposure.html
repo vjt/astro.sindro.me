@@ -1,0 +1,2 @@
+{{- $e := float . -}}
+{{- if lt $e 1.0 }}1/{{ math.Round (div 1.0 $e) }} s{{ else }}{{ $e }} s{{ end -}}

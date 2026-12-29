@@ -1,0 +1,51 @@
+{{ define "title" }}{{ (partial "object.html" (index .Params.objects 0)).title }}, {{ partial "night.html" . }} · {{ site.Params.author }}{{ end }}
+{{ define "meta" }}
+{{- $o := partial "object.html" (index .Params.objects 0) }}{{ $img := resources.Get (printf "photos/%s.jpg" .File.ContentBaseName) }}
+{{- $d := slice }}{{ range partial "facts.html" . }}{{ $d = $d | append (printf "%s: %s" .k .v) }}{{ end }}{{ $d = delimit $d ". " }}
+<meta name="description" content="{{ $o.title }}. {{ $d }}.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{ $o.title }}">
+<meta property="og:description" content="{{ $d }}">
+<meta property="og:url" content="{{ .Permalink }}">
+{{ if ge $img.Width 1200 }}{{ with $img.Fill "1200x630 center jpg q85" }}<meta property="og:image" content="{{ .Permalink }}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">{{ end }}{{ else }}<meta property="og:image" content="{{ $img.Permalink }}">{{ end }}
+<meta name="twitter:card" content="summary_large_image">
+{{ end }}
+{{ define "main" }}
+{{ $key := index .Params.objects 0 }}{{ $o := partial "object.html" $key }}
+{{ $img := resources.Get (printf "photos/%s.jpg" .File.ContentBaseName) }}
+{{ $facts := partial "facts.html" . }}
+<article class="photo">
+  <a class="view" href="{{ $img.RelPermalink }}">
+  {{- if gt $img.Width 1300 }}{{ $s := $img.Resize "1200x webp q82" }}{{ $l := $img.Resize (printf "%dx webp q82" (int (math.Min 2400 $img.Width))) -}}
+    <img src="{{ $l.RelPermalink }}" srcset="{{ $s.RelPermalink }} {{ $s.Width }}w, {{ $l.RelPermalink }} {{ $l.Width }}w" sizes="100vw" width="{{ $l.Width }}" height="{{ $l.Height }}" alt="{{ $o.title }}">
+  {{- else -}}
+    <img src="{{ $img.RelPermalink }}" width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $o.title }}">
+  {{- end }}</a>
+  <div class="about">
+    <div class="head">
+      <h1><a href="{{ (site.GetPage (printf "/objects/%s" $key)).RelPermalink }}">{{ $o.name }}</a>{{ with $o.common }} <em>{{ . }}</em>{{ end }}</h1>
+      <p><a href="{{ site.Home.RelPermalink }}#{{ $o.type }}">{{ T (printf "type_%s" $o.type) }}</a>{{ with $o.constellation }} · {{ . }}{{ end }}</p>
+      <p class="do">
+        <a class="button" href="{{ $img.RelPermalink }}" download="{{ .File.ContentBaseName }}.jpg">{{ T "download" }} <small>{{ $img.Width }}×{{ $img.Height }}, {{ printf "%.1f" (div (float (len $img.Content)) 1000000) }} MB</small></a>
+        <button class="button" type="button" data-copy="facts" data-done="{{ T "copied" }}" hidden>{{ T "copy" }}</button>
+      </p>
+    </div>
+    <dl>{{ range $facts }}<dt>{{ .k }}</dt><dd>{{ .v }}</dd>{{ end }}</dl>
+    <pre id="facts" hidden>{{ $o.title }}
+{{ range $facts }}{{ .k }}: {{ .v }}
+{{ end }}{{ .Permalink }}</pre>
+  </div>
+  <nav class="step">
+    {{ with .PrevInSection }}<a rel="prev" href="{{ .RelPermalink }}">← {{ T "older" }}</a>{{ else }}<span></span>{{ end }}
+    {{ with .NextInSection }}<a rel="next" href="{{ .RelPermalink }}">{{ T "newer" }} →</a>{{ end }}
+  </nav>
+  {{ with where (where (where site.RegularPages "Section" "photos") "Params.objects" "intersect" (slice $key)) "RelPermalink" "ne" .RelPermalink }}
+  <section>
+    <h2>{{ T "also" }}</h2>
+    <div class="grid">{{ range .ByDate.Reverse }}{{ partial "card.html" . }}{{ end }}</div>
+  </section>
+  {{ end }}
+</article>
+{{ with resources.Get "js/photo.js" | minify | fingerprint }}<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>{{ end }}
+{{ end }}

@@ -1,0 +1,9 @@
+{{ define "title" }}{{ (partial "object.html" .Data.Term).title }} · {{ site.Title }}{{ end }}
+{{ define "main" }}
+{{ $o := partial "object.html" .Data.Term }}
+<section class="intro">
+  <h1>{{ $o.name }}{{ with $o.common }} <em>{{ . }}</em>{{ end }}</h1>
+  <p><a href="{{ site.Home.RelPermalink }}#{{ $o.type }}">{{ T (printf "type_%s" $o.type) }}</a>{{ with $o.constellation }} · {{ . }}{{ end }} · {{ len .Pages }} {{ T "pictures" (len .Pages) }}</p>
+</section>
+<div class="grid">{{ range .Pages.ByDate.Reverse }}{{ partial "card.html" . }}{{ end }}</div>
+{{ end }}

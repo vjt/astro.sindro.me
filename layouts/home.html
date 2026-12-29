@@ -1,0 +1,17 @@
+{{ define "main" }}
+{{ $all := where site.RegularPages "Section" "photos" }}
+<section class="intro">
+  <h1>{{ site.Title }}</h1>
+  <p>{{ T "intro" }}</p>
+</section>
+{{ $types := slice "galaxy" "nebula" "remnant" "planetary" "globular" "open" "starcloud" "star" "solar" }}
+{{ $by := newScratch }}
+{{ range $key, $o := hugo.Data.objects }}{{ $t := $o.type }}{{ range sort (where $all "Params.objects" "intersect" (slice $key)) "Date" "desc" }}{{ $by.Add $t (slice .) }}{{ end }}{{ end }}
+<nav class="types">{{ range $types }}{{ $n := len ($by.Get . | default slice) }}{{ if $n }}<a href="#{{ . }}">{{ T (printf "type_%s" .) }} <i>{{ $n }}</i></a>{{ end }}{{ end }}</nav>
+{{ range $types }}{{ $t := . }}{{ with $by.Get . }}
+<section id="{{ $t }}">
+  <h2>{{ T (printf "type_%s" $t) }}</h2>
+  <div class="grid">{{ range . }}{{ partial "card.html" . }}{{ end }}</div>
+</section>
+{{ end }}{{ end }}
+{{ end }}

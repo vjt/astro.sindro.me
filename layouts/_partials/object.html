@@ -1,0 +1,7 @@
+{{- /* key of data/objects.yaml -> its data, with `name` and `common` in the language of the page */ -}}
+{{- $o := index hugo.Data.objects . -}}
+{{- if not $o }}{{ errorf "no object %q in data/objects.yaml" . }}{{ end -}}
+{{- $it := eq site.Language.Lang "it" -}}
+{{- $name := $o.name }}{{ if and $it $o.it_name }}{{ $name = $o.it_name }}{{ end -}}
+{{- $common := cond $it ($o.it | default "") ($o.en | default "") -}}
+{{- return dict "name" $name "common" $common "title" (cond (ne $common "") (printf "%s, %s" $name $common) $name) "type" $o.type "constellation" $o.in -}}

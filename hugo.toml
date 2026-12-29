@@ -1,0 +1,49 @@
+baseURL = 'https://astro.sindro.me/'
+defaultContentLanguage = 'en'
+disableKinds = ['section']
+enableRobotsTXT = true
+timeout = '10m'
+
+[taxonomies]
+object = 'objects'
+
+[languages.en]
+locale = 'en'
+label = 'English'
+weight = 1
+title = 'Astrophotos by Marcello Barnaba'
+
+[languages.it]
+locale = 'it'
+label = 'Italiano'
+weight = 2
+title = 'Astrofoto di Marcello Barnaba'
+
+[params]
+author = 'Marcello Barnaba'
+source = 'https://github.com/vjt/astro.sindro.me'
+license = 'https://creativecommons.org/licenses/by/4.0/'
+
+[imaging.webp]
+quality = 82
+
+[imaging.jpeg]
+quality = 85
+
+[markup.goldmark.renderer]
+unsafe = true
+
+# the same pages in both languages: they are only data, the words are in i18n/ and data/objects.yaml
+[[module.mounts]]
+source = 'content'
+target = 'content'
+[module.mounts.sites.matrix]
+languages = ['en', 'it']
+
+[[module.mounts]]
+source = 'assets'
+target = 'assets'
+
+[[module.mounts]]
+source = 'photos'
+target = 'assets/photos'

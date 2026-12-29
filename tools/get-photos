@@ -1,0 +1,12 @@
+#!/bin/sh
+# Download the full-size pictures that are missing from photos/.
+set -eu
+cd "$(dirname "$0")/.."
+mkdir -p photos
+for page in content/photos/*.md; do
+	name=$(basename "$page" .md)
+	[ -s "photos/$name.jpg" ] && continue
+	echo "$name"
+	curl -fsS -o "photos/$name.jpg.part" "https://astro.sindro.me/photos/$name.jpg"
+	mv "photos/$name.jpg.part" "photos/$name.jpg"
+done

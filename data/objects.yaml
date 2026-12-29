@@ -1,0 +1,41 @@
+# The objects: slug, catalogue name, what people call it in English and Italian (empty: only the catalogue name), type (i18n key type_*), constellation.
+ic1805: {name: IC 1805, en: Heart Nebula, it: Nebulosa Cuore, type: nebula, in: Cassiopeia}
+ic1848: {name: IC 1848, en: Soul Nebula, it: Nebulosa Anima, type: nebula, in: Cassiopeia}
+ic5070: {name: IC 5070, en: Pelican Nebula, it: Nebulosa Pellicano, type: nebula, in: Cygnus}
+m101: {name: M101, en: Pinwheel Galaxy, it: Galassia Girandola, type: galaxy, in: Ursa Major}
+m11: {name: M11, en: Wild Duck Cluster, it: Anatra Selvatica, type: open, in: Scutum}
+m13: {name: M13, en: Hercules Cluster, it: Ammasso di Ercole, type: globular, in: Hercules}
+m15: {name: M15, type: globular, in: Pegasus}
+m16: {name: M16, en: Eagle Nebula, it: Nebulosa Aquila, type: nebula, in: Serpens}
+m17: {name: M17, en: Omega Nebula, it: Nebulosa Omega, type: nebula, in: Sagittarius}
+m2: {name: M2, type: globular, in: Aquarius}
+m24: {name: M24, en: Sagittarius Star Cloud, it: Nube Stellare del Sagittario, type: starcloud, in: Sagittarius}
+m27: {name: M27, en: Dumbbell Nebula, it: Nebulosa Manubrio, type: planetary, in: Vulpecula}
+m31: {name: M31, en: Andromeda Galaxy, it: Galassia di Andromeda, type: galaxy, in: Andromeda}
+m33: {name: M33, en: Triangulum Galaxy, it: Galassia del Triangolo, type: galaxy, in: Triangulum}
+m42: {name: M42, en: Orion Nebula, it: Nebulosa di Orione, type: nebula, in: Orion}
+m45: {name: M45, en: Pleiades, it: Pleiadi, type: open, in: Taurus}
+m53: {name: M53, type: globular, in: Coma Berenices}
+m56: {name: M56, type: globular, in: Lyra}
+m57: {name: M57, en: Ring Nebula, it: Nebulosa Anello, type: planetary, in: Lyra}
+m63: {name: M63, en: Sunflower Galaxy, it: Galassia Girasole, type: galaxy, in: Canes Venatici}
+m66: {name: M66, en: Leo Triplet, it: Tripletto del Leone, type: galaxy, in: Leo}
+m71: {name: M71, type: globular, in: Sagitta}
+m8: {name: M8, en: Lagoon Nebula, it: Nebulosa Laguna, type: nebula, in: Sagittarius}
+m92: {name: M92, type: globular, in: Hercules}
+ngc404: {name: NGC 404, en: Mirach's Ghost, it: Fantasma di Mirach, type: galaxy, in: Andromeda}
+ngc6781: {name: NGC 6781, type: planetary, in: Aquila}
+ngc6822: {name: NGC 6822, en: Barnard's Galaxy, it: Galassia di Barnard, type: galaxy, in: Sagittarius}
+ngc6826: {name: NGC 6826, en: Blinking Planetary, it: Nebulosa Occhiolino, type: planetary, in: Cygnus}
+ngc6871: {name: NGC 6871, type: open, in: Cygnus}
+ngc6888: {name: NGC 6888, en: Crescent Nebula, it: Nebulosa Crescente, type: nebula, in: Cygnus}
+ngc6946: {name: NGC 6946, en: Fireworks Galaxy, it: Galassia Fuochi d'Artificio, type: galaxy, in: Cepheus}
+ngc6960: {name: NGC 6960, en: Western Veil Nebula, it: Velo Ovest, type: remnant, in: Cygnus}
+ngc6992: {name: NGC 6992, en: Eastern Veil Nebula, it: Velo Est, type: remnant, in: Cygnus}
+ngc7000: {name: NGC 7000, en: North America Nebula, it: Nebulosa Nord America, type: nebula, in: Cygnus}
+ngc7635: {name: NGC 7635, en: Bubble Nebula, it: Nebulosa Bolla, type: nebula, in: Cassiopeia}
+ngc869: {name: NGC 869, en: Double Cluster, it: Ammasso Doppio, type: open, in: Perseus}
+vega: {name: Vega, type: star, in: Lyra}
+moon: {name: Moon, it_name: Luna, type: solar}
+sun: {name: Sun, it_name: Sole, type: solar}
+saturn: {name: Saturn, it_name: Saturno, type: solar}

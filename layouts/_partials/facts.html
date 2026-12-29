@@ -1,0 +1,20 @@
+{{- /* the shooting data, as a slice of {k: label, v: value}: the table and the text to copy are both made from it */ -}}
+{{- $p := .Params }}{{ $f := slice -}}
+{{- $f = $f | append (dict "k" (cond (eq $p.year_only true) (T "year") (T "date")) "v" (partial "night.html" .)) -}}
+{{- with $p.place }}{{ $f = $f | append (dict "k" (T "place") "v" .) }}{{ end -}}
+{{- with $p.telescope }}{{ $t := . }}{{ with $p.optics }}{{ $t = printf "%s + %s" $t . }}{{ end }}{{ $f = $f | append (dict "k" (T "telescope") "v" $t) }}{{ end -}}
+{{- with $p.focal }}{{ $f = $f | append (dict "k" (T "focal") "v" (printf "%v mm, f/%s" . (strings.TrimSuffix ".0" (printf "%.1f" (div (float .) $p.aperture))))) }}{{ end -}}
+{{- with $p.camera }}{{ $f = $f | append (dict "k" (T "camera") "v" .) }}{{ end -}}
+{{- with $p.frames }}
+  {{- $l := slice }}{{ range . }}{{ $x := printf "%s, ISO %v" (partial "exposure.html" .exposure) .iso }}{{ with .n }}{{ if gt . 1 }}{{ $x = printf "%v × %s" . $x }}{{ end }}{{ end }}{{ $l = $l | append $x }}{{ end -}}
+  {{- $v := delimit $l "; " }}{{ if and $p.used (lt $p.used $p.taken) }}{{ $v = printf "%s (%s)" $v (T "used" (dict "used" $p.used "taken" $p.taken)) }}{{ end -}}
+  {{- $f = $f | append (dict "k" (T "frames") "v" $v) }}{{ end -}}
+{{- with $p.seconds }}{{ $f = $f | append (dict "k" (T "total") "v" (partial "duration.html" .)) }}
+  {{- $c := slice }}{{ with $p.darks }}{{ $c = $c | append (printf "%v dark" .) }}{{ end }}{{ with $p.flats }}{{ $c = $c | append (printf "%v flat" .) }}{{ end -}}
+  {{- $f = $f | append (dict "k" (T "calibration") "v" (delimit $c ", " | default (T "none"))) }}{{ end -}}
+{{- with $p.ra }}{{ $f = $f | append (dict "k" (T "centre") "v" (printf "%s, %s" . $p.dec)) }}{{ end -}}
+{{- with $p.field }}{{ $f = $f | append (dict "k" (T "field") "v" (printf "%v′ × %v′" (index . 0) (index . 1))) }}
+  {{- $f = $f | append (dict "k" (T "scale") "v" (printf "%v″/px" $p.scale)) }}{{ end -}}
+{{- $s := string $p.processed }}{{ with $p.software }}{{ $s = printf "%s, %s" $s . }}{{ end -}}
+{{- $f = $f | append (dict "k" (T "processed") "v" $s) -}}
+{{- return $f -}}

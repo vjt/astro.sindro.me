@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="{{ site.Language.Lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ block "title" . }}{{ site.Title }}{{ end }}</title>
+{{ block "meta" . }}<meta name="description" content="{{ T "intro" }}">{{ end }}
+{{ if not hugo.IsProduction }}<meta name="robots" content="noindex, nofollow">
+{{ end }}<meta name="theme-color" content="#0b0a0c">
+{{ with resources.Get "css/site.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">{{ end }}
+<link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+<link rel="canonical" href="{{ .Permalink }}">
+{{ range .AllTranslations }}<link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}">
+{{ end }}<link rel="license" href="{{ site.Params.license }}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{{ site.Home.RelPermalink }}"><b>astro</b>.sindro.me</a>
+  <nav>{{ range .Translations }}<a href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}" lang="{{ .Language.Lang }}">{{ .Language.Label }}</a>{{ end }}</nav>
+</header>
+<main>{{ block "main" . }}{{ end }}</main>
+<footer>
+  <p>{{ T "rights" (dict "author" site.Params.author) }}<a rel="license" href="{{ site.Params.license }}">CC BY 4.0</a>: {{ T "use" }}</p>
+  <p><a href="https://sindro.me/">sindro.me</a> · <a href="{{ site.Params.source }}">{{ T "source" }}</a></p>
+</footer>
+</body>
+</html>

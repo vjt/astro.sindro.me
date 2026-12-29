@@ -1,0 +1,9 @@
+{{- $o := partialCached "object.html" (index .Params.objects 0) (index .Params.objects 0) site.Language.Lang -}}
+{{- $img := resources.Get (printf "photos/%s.jpg" .File.ContentBaseName) -}}
+{{- $w := math.Min 600 $img.Width | int }}{{ $h := math.Min 400 $img.Height | int -}}
+{{- $t := $img.Fill (printf "%dx%d center webp q80" $w $h) -}}
+<a class="card" href="{{ .RelPermalink }}">
+  <img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="{{ $o.title }}" loading="lazy" decoding="async">
+  <span class="name">{{ $o.name }}{{ with $o.common }} <em>{{ . }}</em>{{ end }}</span>
+  <span class="when">{{ partial "night.html" . }}{{ with .Params.seconds }} · {{ partial "duration.html" . }}{{ end }}</span>
+</a>
