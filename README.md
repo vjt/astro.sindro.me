@@ -7,7 +7,7 @@ Astrophotos by Marcello Barnaba, with their shooting data. Hugo, no theme, no fr
 - `photos/<object>-<night>.jpg`: the pictures at full size. They are not in Git: `tools/get-photos` downloads them from the site.
 - `i18n/`: every word of the pages. Both languages are built from the same files.
 
-Build: `tools/get-photos && hugo`. The first build makes the smaller sizes and takes a few minutes, the next ones a second or two.
+Build: `tools/get-photos && hugo`. The first build makes the smaller sizes and takes a few minutes, the next ones a second or two. Deploy: `ASTRO_HOST=user@host tools/deploy`.
 
 ## Licences
 

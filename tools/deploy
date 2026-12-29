@@ -1,0 +1,15 @@
+#!/bin/sh
+# Build the site and send it: ASTRO_HOST=user@host tools/deploy
+# ASTRO_PURGE: a command that takes URLs, for the full-size pictures that changed (the CDN keeps them for a day, their names have no hash).
+set -eu
+cd "$(dirname "$0")/.."
+: "${ASTRO_HOST:?user@host}"
+dir=${ASTRO_DIR:-/srv/www/astro.sindro.me/htdocs}
+hugo --cleanDestinationDir
+sent=$(mktemp)
+trap 'rm -f "$sent"' EXIT
+# by content, not by time: every build writes every file again. The new files first, the old ones go at the end.
+rsync -rc --delete-after --chmod=D755,F644 --out-format='%o %n' public/ "$ASTRO_HOST:$dir/" >"$sent"
+echo "$(grep -c '^send .*[^/]$' "$sent" || true) sent, $(grep -c '^del' "$sent" || true) deleted"
+[ -n "${ASTRO_PURGE:-}" ] || exit 0
+sed -nE 's#^(send|del\.) (photos/[a-z0-9-]+\.jpg)$#https://astro.sindro.me/\2#p' "$sent" | xargs -r $ASTRO_PURGE

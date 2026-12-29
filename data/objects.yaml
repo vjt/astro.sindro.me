@@ -38,4 +38,5 @@ ngc869: {name: NGC 869, en: Double Cluster, it: Ammasso Doppio, type: open, in: 
 vega: {name: Vega, type: star, in: Lyra}
 moon: {name: Moon, it_name: Luna, type: solar}
 sun: {name: Sun, it_name: Sole, type: solar}
+jupiter: {name: Jupiter, it_name: Giove, type: solar}
 saturn: {name: Saturn, it_name: Saturno, type: solar}
