@@ -27,7 +27,7 @@
       <h1><a href="{{ (site.GetPage (printf "/objects/%s" $key)).RelPermalink }}">{{ $o.name }}</a>{{ with $o.common }} <em>{{ . }}</em>{{ end }}</h1>
       <p><a href="{{ site.Home.RelPermalink }}#{{ $o.type }}">{{ T (printf "type_%s" $o.type) }}</a>{{ with $o.constellation }} · {{ . }}{{ end }}</p>
       <p class="do">
-        <a class="button" href="{{ $img.RelPermalink }}" download="{{ .File.ContentBaseName }}.jpg">{{ T "download" }} <small>{{ $img.Width }}×{{ $img.Height }}, {{ printf "%.1f" (div (float (len $img.Content)) 1000000) }} MB</small></a>
+        <a class="button" href="{{ $img.RelPermalink }}" download="{{ .File.ContentBaseName }}.jpg">{{ T "download" }} <small>{{ $img.Width }}×{{ $img.Height }}, {{ $size := len $img.Content }}{{ if lt $size 1000000 }}{{ math.Round (div (float $size) 1000) }} kB{{ else }}{{ printf "%.1f" (div (float $size) 1000000) }} MB{{ end }}</small></a>
         <button class="button" type="button" data-copy="facts" data-done="{{ T "copied" }}" hidden>{{ T "copy" }}</button>
       </p>
     </div>
