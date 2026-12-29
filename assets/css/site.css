@@ -40,7 +40,7 @@ main > .photo { padding-inline: 0; }
 .button:hover { border-color: var(--red); color: var(--text); }
 .button small { color: var(--dim); }
 [hidden] { display: none; }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.2rem; margin: 0; }
+dl { display: grid; align-content: start; grid-template-columns: max-content 1fr; gap: .35rem 1.2rem; margin: 0; }
 dt { color: var(--dim); }
 dd { margin: 0; font-variant-numeric: tabular-nums; }
 .step { display: flex; justify-content: space-between; padding-block: 1rem; border-block: 1px solid var(--line); }
