@@ -5,5 +5,5 @@
 <a class="card" href="{{ .RelPermalink }}">
   <img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="{{ $o.title }}" loading="lazy" decoding="async">
   <span class="name">{{ $o.name }}{{ with $o.common }} <em>{{ . }}</em>{{ end }}</span>
-  <span class="when">{{ partial "night.html" . }}{{ with .Params.seconds }} · {{ partial "duration.html" . }}{{ end }}</span>
+  <span class="when">{{ partial "night.html" . }}{{ with .Params.seconds }} · {{ partial "unbroken.html" (partial "duration.html" .) }}{{ end }}</span>
 </a>

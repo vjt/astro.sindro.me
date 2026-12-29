@@ -31,7 +31,7 @@
         <button class="button" type="button" data-copy="facts" data-done="{{ T "copied" }}" hidden>{{ T "copy" }}</button>
       </p>
     </div>
-    <dl>{{ range $facts }}<dt>{{ .k }}</dt><dd>{{ .v }}</dd>{{ end }}</dl>
+    <dl>{{ range $facts }}<dt>{{ .k }}</dt><dd>{{ partial "unbroken.html" .v }}</dd>{{ end }}</dl>
     <pre id="facts" hidden>{{ $o.title }}
 {{ range $facts }}{{ .k }}: {{ .v }}
 {{ end }}{{ .Permalink }}</pre>
