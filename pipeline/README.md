@@ -16,8 +16,8 @@ Three machines. **Here**: the tables, the site. **The NAS**: the archive, read o
 | | Script | Where | Reads | Writes |
 |---|---|---|---|---|
 | 1 | `survey.sh` | here | the header of every raw picture | `survey.tsv` |
-| 2 | `classify.py` | here | the preview inside every raw picture | `kinds.tsv`: light, dark, flat, bias |
-| 3 | `send.sh` | here | archive, tables, this folder | `raw/` and the code on the maker |
+| 2 | `classify.py` | here | the preview inside every raw picture | `kinds.tsv`: light, dark, flat, bias. Another word there, by hand, puts a picture aside |
+| 3 | `send.sh` | here | archive, tables, this folder | `raw/` and the code on the maker. `follow.py` moves there what the owner moved in the archive |
 | 4 | `rawcheck.py` | maker | `raw/` | `rawcheck.tsv`: the damaged files, left out of the sums |
 | 5 | `night.py` | maker | all of the above | `out/<object>_<night>/`: `sum.fit`, `A.jpg` |
 | 6 | `meta.py > meta.json` | maker | `out/` | the shooting data. Copy it to `ASTRO_STATE` |
@@ -30,7 +30,7 @@ What is done is skipped: every step can start again. `to_nas.py` never touches a
 ## What `night.py` does to a picture
 
 1. Finds what the telescope looked at, from the stars: the raw pictures do not say it.
-2. Takes away darks and flats of the same night, camera, exposure and ISO, aligns the frames on the stars, sums them and rejects what is in one frame only.
+2. Takes away the darks that were as warm as the pictures, with their exposure and ISO, from any night, and the flats of the same night. Aligns the frames on the stars, adds them up and rejects what is in one frame only.
 3. Solves the sum, cuts the edges, takes the light of the sky away, sets the colours from the catalogue of the stars.
 4. Measures black and middle of the stretch **before** the denoise, and writes them to `stretch.txt`: how bright a picture comes must not depend on how clean it is.
 5. Takes the noise away with GraXpert's network, while the picture is still linear.

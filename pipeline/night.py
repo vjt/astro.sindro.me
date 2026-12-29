@@ -16,13 +16,13 @@ def siril(where, script, limit=1800, log=None):
     if log: open(log, 'a').write(text + '\n')
     return r.returncode == 0, text
 class Pic: pass
-lens = {}
+lens = {}; warm = {}
 for l in open(AT + '/survey.tsv'):
-    c = l.rstrip('\n').split('\t'); lens[os.path.normpath(c[0] + '/' + c[1])] = float(c[7] or 0) if c[7] != '-' else 0
+    c = l.rstrip('\n').split('\t'); path = os.path.normpath(c[0] + '/' + c[1]); lens[path] = float(c[7] or 0) if c[7] != '-' else 0; warm[path] = float(c[9]) if re.fullmatch(r'-?[\d.]+', c[9]) else None  # the temperature of the sensor
 broken = {c[0] for c in (l.rstrip('\n').split('\t') for l in open(AT + '/rawcheck.tsv')) if c[1:4] != ['0', '0', '0']}  # by rawcheck.py: half a frame of rubbish spoils a sum
 pics = []
 for l in open(AT + '/kinds.tsv'):
-    c = l.rstrip('\n').split('\t'); p = Pic(); p.path, p.kind, p.exp, p.iso, p.model, p.points = c[0], c[1], float(c[2]), c[3], c[7], int(c[8]); p.lens = lens.get(p.path, 0); p.at = None; p.new = False
+    c = l.rstrip('\n').split('\t'); p = Pic(); p.path, p.kind, p.exp, p.iso, p.model, p.points = c[0], c[1], float(c[2]), c[3], c[7], int(c[8]); p.lens = lens.get(p.path, 0); p.warm = warm.get(p.path); p.at = None; p.new = False
     if p.kind == 'unsure' and p.exp >= 5 and p.points >= 100: p.kind = 'light'  # a bright sky, and stars on it
     try: p.when = dt.datetime.fromisoformat(c[6])
     except ValueError: continue
@@ -75,10 +75,18 @@ def name(at):
         messier = next((n for n in names if re.fullmatch(r'M \d+', n)), None); score = (6 if messier else 3 if kind != '*' else 0) - d / at[2] * 8 - (mag if mag is not None else 8) * 0.4 + min(size or 0, 60) / 30
         if best is None or score > best[0]: best = (score, messier or names[0], names)
     return (best[1].replace(' ', '') if re.fullmatch(r'(M|NGC|IC) \d+', best[1]) else best[1], best[2]) if best else (f'{at[0]:.2f}h{at[1]:+.1f}', [])
-def nearest(kind, p, days, **same):
-    all_ = [q for q in pics if q.kind == kind and q.model == p.model and all(getattr(q, k) == v for k, v in same.items()) and abs((q.when - p.when).days) <= days]
-    if not all_: return []
-    night = min({q.night for q in all_}, key=lambda n: abs((dt.date.fromisoformat(n) - p.when.date()).days)); return [q for q in all_ if q.night == night]
+OFFSET = {'Canon EOS 6D': 2048}  # what the camera adds to every point, at every ISO: read on darks and bias from ISO 100 to 3200. With it a flat needs no bias pictures
+def darks_for(lights):  # the darks of one night, whichever it is, that were as warm as these pictures: a dark does not know the telescope, only temperature, exposure and ISO
+    p = lights[0]; nights = collections.defaultdict(list); median = lambda v: sorted(v)[len(v) // 2]; heat = [q.warm for q in lights if q.warm is not None]
+    for q in pics:
+        if q.kind == 'dark' and (q.model, q.iso) == (p.model, p.iso) and abs(q.exp - p.exp) <= 0.1 * p.exp and q.warm is not None: nights[q.night].append(q)
+    nights = [v for v in nights.values() if len(v) >= 3]
+    return min(nights, key=lambda v: (abs(median([q.warm for q in v]) - median(heat)), abs((v[0].when - p.when).days))) if nights and heat else []
+def flats_for(p):  # only of the same night: measured, the good flats of one night leave bright corners on the pictures of another, the camera had been off in between. The ISO does not matter
+    isos = collections.defaultdict(list)
+    for q in pics:
+        if q.kind == 'flat' and (q.model, q.lens, q.night) == (p.model, p.lens, p.night) and q.model in OFFSET: isos[q.iso].append(q)
+    best = max(isos.values(), key=len, default=[]); return best if len(best) >= 8 else []
 MINE = (1, 0.611, 0.783)  # red, green, blue of the 6D under stars, the middle of the 17 sums whose stars agreed best
 def poor(folder):  # Siril says itself when the stars do not agree about the colours
     return os.path.exists(folder + '/log.txt') and 'imprecise solution' in open(folder + '/log.txt', errors='replace').read()
@@ -145,13 +153,10 @@ def picture(group, what, names, night):
             for n, q in enumerate(files): os.symlink(RAW + q.path, f'{w}/{kind}/{n:04d}.CR2')
             return f'cd {w}/{kind}\nconvert {kind} -out={w}/process\ncd {w}/process\n'
         for n, ((exp, iso), lights) in enumerate(sets.items()):
-            p = lights[len(lights) // 2]; darks = [q for q in nearest('dark', p, 45, iso=iso) if abs(q.exp - p.exp) <= 0.1 * p.exp]
-            if not darks: darks = [q for q in pics if q.kind == 'dark' and q.model == p.model and q.iso == iso and abs(q.exp - p.exp) <= 0.1 * p.exp and abs((q.when - p.when).days) <= 45]
-            flats = [q for q in pics if q.kind == 'flat' and q.model == p.model and q.night == night and q.iso == iso and q.lens == p.lens]; flats = flats if len(flats) >= 8 else []
-            bias = nearest('bias', p, 800, iso=iso) if flats else []; bias = bias if len(bias) >= 8 else []; flats = flats if bias else []
-            if len(darks) >= 3: s += put(f'dark{n}_', darks) + f'stack dark{n}_ rej 3 3 -nonorm -out={w}/mdark{n}\n'
-            if flats: s += put(f'bias{n}_', bias) + f'stack bias{n}_ rej 3 3 -nonorm -out={w}/mbias{n}\n' + put(f'flat{n}_', flats) + f'calibrate flat{n}_ -bias={w}/mbias{n}\nstack pp_flat{n}_ rej 3 3 -norm=mul -out={w}/mflat{n}\n'
-            how = (f' -dark={w}/mdark{n} -cc=dark' if len(darks) >= 3 else f' -bias={w}/mbias{n}' if flats else '') + (f' -flat={w}/mflat{n} -equalize_cfa' if flats else '') + ' -cfa -debayer\n'
+            darks = darks_for(lights); flats = flats_for(lights[0]); offset = f'"-bias=={OFFSET.get(lights[0].model)}"'
+            if darks: s += put(f'dark{n}_', darks) + f'stack dark{n}_ rej 3 3 -nonorm -out={w}/mdark{n}\n'
+            if flats: s += put(f'flat{n}_', flats) + f'calibrate flat{n}_ {offset}\nstack pp_flat{n}_ rej 3 3 -norm=mul -out={w}/mflat{n}\n'
+            how = (f' -dark={w}/mdark{n} -cc=dark' if darks else f' {offset}' if flats else '') + (f' -flat={w}/mflat{n} -equalize_cfa' if flats else '') + ' -cfa -debayer\n'
             if len(lights) > 1: s += put(f'light{n}_', lights) + f'calibrate light{n}_' + how + f'seqsubsky pp_light{n}_ 1\n'; seqs.append(f'bkg_pp_light{n}_')
             else: s += put(f'light{n}_', lights) + f'calibrate_single light{n}_00001' + how + f'load pp_light{n}_00001\nsubsky 1\nsave {w}/alone/{n:04d}\n'; seqs = ['one_']; os.makedirs(w + '/alone', exist_ok=True)  # for Siril one file is no sequence; the sets are then all of one frame, together they are one
             notes.append(f'{len(lights)}x{exp:g}s ISO{iso} darks {len(darks)} flats {len(flats)}')
