@@ -23,6 +23,8 @@ title = 'Astrofoto di Marcello Barnaba'
 author = 'Marcello Barnaba'
 source = 'https://github.com/vjt/astro.sindro.me'
 license = 'https://creativecommons.org/licenses/by/4.0/'
+# the four pictures of the preview that other sites show, layouts/_partials/cover.html
+cover = ['m31-2024-09-02', 'm45-2024-09-03', 'ngc6992-2020-08-15', 'm42-2018-12-08']
 
 [imaging.webp]
 quality = 82

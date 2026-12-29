@@ -1,0 +1,5 @@
+{{- /* the preview of the site for who shares its address: four pictures of params.cover, 1200x630 */ -}}
+{{ $tiles := slice }}{{ range $i, $name := site.Params.cover }}{{ $t := (resources.Get (printf "photos/%s.jpg" $name)).Fill "598x313 center jpg q92" }}
+{{ $tiles = $tiles | append (images.Overlay $t (mul 602 (mod $i 2)) (mul 317 (div $i 2))) }}{{ end }}
+{{ $black := (resources.Get (printf "photos/%s.jpg" (index site.Params.cover 0))).Fill "1200x630 center jpg q92" | images.Filter (images.Brightness -100) }}
+{{ return ($black | images.Filter $tiles).Resize "1200x jpg q88" }}
