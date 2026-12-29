@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """to_site.py [--data]   the finished pictures of the NAS to this site: photos/<slug>.jpg (no metadata but credit and licence, colour profile kept) and content/photos/<slug>.md (shooting data).
 What is not on the NAS any more leaves the site too. An .md that exists is kept as it is: it may have been edited by hand (--data writes them all again).
-ASTRO_ARCHIVE: the NAS, mounted here. ASTRO_STATE: the folder with meta.json (meta.py), delivered.tsv (to_nas.py) and own.json: pictures that the owner finished himself, and the ones not to show."""
+ASTRO_ARCHIVE: the NAS, mounted here. ASTRO_STATE: the folder with meta.json (meta.py), delivered.tsv (to_nas.py) and own.json: pictures that the owner finished himself (own), the ones not to show (skip), the town of each night (places)."""
 import concurrent.futures as cf, json, os, re, subprocess, sys
 NAS = os.environ['ASTRO_ARCHIVE'] + '/'; SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'; STATE = os.environ['ASTRO_STATE'] + '/'
 meta = json.load(open(STATE + 'meta.json')); src = {l.split('\t')[0]: l.rstrip('\n').split('\t')[2] for l in open(STATE + 'delivered.tsv')}
 own = json.load(open(STATE + 'own.json')); SKIP = set(own['skip'])  # skip: not good enough to show, they stay on the NAS
 OLD = [(o['path'], o['slug'], o['night'], o['processed'], o.get('stack') or o['data']) for o in own['own']]  # made by the owner over the years; stack: of the same shots as that folder of out/
-PLACE = {'Tolfa': 'Tolfa', 'Cervara': 'Cervara di Roma'}  # public observing sites only: no home, no friends' names
+PLACE = own['places']  # night -> town. No more than the town: no home, no friends' names
 def slug(o): return 'ngc404' if 'NGC 404' in o else re.sub(r'^(M|NGC |IC )(\d+).*', lambda m: m[1].strip().lower() + m[2], o) if re.match(r'(M\d|NGC |IC )', o) else o.lower()
 def tube(night, focal):
     if night < '2020': return 'Celestron C11', 280, None
@@ -23,14 +23,12 @@ for d, _, fs in os.walk(NAS):
     for f in fs:
         p = os.path.relpath(f'{d}/{f}', NAS); key = src.get(p)
         if not key: continue
-        obj, ses = p.split('/')[:2]; night, _, where = ses.partition(' '); r, m = stack(key, night); r |= dict(used=m['used'], taken=m['taken'], seconds=m['seconds'], darks=max(g['darks'] for g in m['groups']), flats=max(g['flats'] for g in m['groups']), software='Siril, GraXpert')
-        if where in PLACE: r['place'] = PLACE[where]
+        obj, ses = p.split('/')[:2]; night = ses.split(' ')[0]; r, m = stack(key, night); r |= dict(used=m['used'], taken=m['taken'], seconds=m['seconds'], darks=max(g['darks'] for g in m['groups']), flats=max(g['flats'] for g in m['groups']), software='Siril, GraXpert')
         o = slug(obj); jobs.append((p, f'{o}-{night}', o, night, 2026, r))
 for p, s, night, year, k in OLD:
     if not os.path.exists(NAS + p): continue
     if isinstance(k, str):
-        r, _ = stack(k, night); r['software'] = 'DeepSkyStacker' if year == 2015 else 'GIMP'; w = p.split('/')[1].partition(' ')[2]
-        if w in PLACE: r['place'] = PLACE[w]
+        r, _ = stack(k, night); r['software'] = 'DeepSkyStacker' if year == 2015 else 'GIMP'
     else: r = dict(k)
     jobs.append((p, s, s.split('-')[0], night, year, r))
 jobs = [j for j in jobs if j[1] not in SKIP]; assert len({j[1] for j in jobs}) == len(jobs)
@@ -49,6 +47,7 @@ def one(j):
     if (t := subprocess.run(['exiftool', '-n', '-s3', '-Orientation', out], capture_output=True, text=True).stdout.strip()) not in ('', '1'): sys.exit(f'{s}: turned by a tag ({t}), Hugo does not see it: turn the pixels (jpegtran) first')
     w, h = map(int, subprocess.run(['magick', out, '-auto-orient', '-format', '%w %h', 'info:'], capture_output=True, text=True, check=True).stdout.split())
     if r.get('scale'): r['field'] = [round(w * r['scale'] / 60, 1), round(h * r['scale'] / 60, 1)] if year == 2026 else None
+    if night in PLACE: r['place'] = PLACE[night]
     r = {k: v for k, v in r.items() if v is not None}
     fm = dict(date=night if len(night) > 4 else f'{night}-01-01', **({} if len(night) > 4 else dict(year_only=True)), objects=[o], processed=year, **r)
     md = f'{SITE}content/photos/{s}.md'
