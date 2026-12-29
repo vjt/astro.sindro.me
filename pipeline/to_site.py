@@ -6,7 +6,7 @@ import concurrent.futures as cf, json, os, re, subprocess, sys
 NAS = os.environ['ASTRO_ARCHIVE'] + '/'; SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'; STATE = os.environ['ASTRO_STATE'] + '/'
 meta = json.load(open(STATE + 'meta.json')); src = {l.split('\t')[0]: l.rstrip('\n').split('\t')[2] for l in open(STATE + 'delivered.tsv')}
 own = json.load(open(STATE + 'own.json')); SKIP = set(own['skip'])  # skip: not good enough to show, they stay on the NAS
-OLD = [(o['path'], o['slug'], o['night'], o['processed'], o.get('stack') or o['data']) for o in own['own']]  # made by the owner over the years; stack: of the same shots as that folder of out/
+OLD = [(o['path'], o['slug'], o['night'], o['processed'], o.get('stack') or o['data'], o.get('data', {})) for o in own['own']]  # made by the owner over the years; stack: of the same shots as that folder of out/
 PLACE = own['places']  # night -> town. No more than the town: no home, no friends' names
 def slug(o): return 'ngc404' if 'NGC 404' in o else re.sub(r'^(M|NGC |IC )(\d+).*', lambda m: m[1].strip().lower() + m[2], o) if re.match(r'(M\d|NGC |IC )', o) else o.lower()
 def tube(night, focal):
@@ -25,10 +25,9 @@ for d, _, fs in os.walk(NAS):
         if not key: continue
         obj, ses = p.split('/')[:2]; night = ses.split(' ')[0]; r, m = stack(key, night); r |= dict(used=m['used'], taken=m['taken'], seconds=m['seconds'], darks=max(g['darks'] for g in m['groups']), flats=max(g['flats'] for g in m['groups']), software='Siril, GraXpert')
         o = slug(obj); jobs.append((p, f'{o}-{night}', o, night, 2026, r))
-for p, s, night, year, k in OLD:
+for p, s, night, year, k, d in OLD:
     if not os.path.exists(NAS + p): continue
-    if isinstance(k, str):
-        r, _ = stack(k, night); r['software'] = 'DeepSkyStacker' if year == 2015 else 'GIMP'
+    if isinstance(k, str): r, _ = stack(k, night); r |= {'software': 'DeepSkyStacker' if year == 2015 else 'GIMP'} | d
     else: r = dict(k)
     jobs.append((p, s, s.split('-')[0], night, year, r))
 jobs = [j for j in jobs if j[1] not in SKIP]; assert len({j[1] for j in jobs}) == len(jobs)
