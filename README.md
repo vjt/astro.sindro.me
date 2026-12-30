@@ -5,6 +5,7 @@ Astrophotos by Marcello Barnaba, with their shooting data. Hugo, no theme, no fr
 - `data/objects.yaml`: the objects, their names in English and Italian, type and constellation.
 - `content/photos/<object>-<night>.md`: one picture, front matter only. Focal length, scale and centre are measured from the stars.
 - `photos/<object>-<night>.jpg`: the pictures at full size. They are not in Git: `tools/get-photos` downloads them from the site.
+- `photos/single/<object>-<night>.jpg`: one raw shot of the same night, as it came out of the camera, for the pictures whose raw files still exist. Not in Git either.
 - `pipeline/`: how the raw pictures become these ones, with Siril and GraXpert.
 - `i18n/`: every word of the pages. Both languages are built from the same files.
 

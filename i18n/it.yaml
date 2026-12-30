@@ -30,6 +30,8 @@ processed: Elaborata
 download: Scarica a piena risoluzione
 copy: Copia i dati di scatto
 copied: Copiati
+single: Uno scatto grezzo
+single_what: "Uno scatto solo da {{ .shot }}, così come è uscito dalla macchina."
 also: Altre foto dello stesso oggetto
 older: Più vecchia
 newer: Più recente

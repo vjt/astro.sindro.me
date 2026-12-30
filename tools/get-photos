@@ -1,12 +1,16 @@
 #!/bin/sh
-# Download the full-size pictures that are missing from photos/.
+# Download the full-size pictures that are missing from photos/, and the raw shots of photos/single/.
 set -eu
 cd "$(dirname "$0")/.."
-mkdir -p photos
+mkdir -p photos/single
+get() {
+	[ -s "photos/$1.jpg" ] && return
+	echo "$1"
+	curl -fsS -o "photos/$1.jpg.part" "https://astro.sindro.me/photos/$1.jpg"
+	mv "photos/$1.jpg.part" "photos/$1.jpg"
+}
 for page in content/photos/*.md; do
 	name=$(basename "$page" .md)
-	[ -s "photos/$name.jpg" ] && continue
-	echo "$name"
-	curl -fsS -o "photos/$name.jpg.part" "https://astro.sindro.me/photos/$name.jpg"
-	mv "photos/$name.jpg.part" "photos/$name.jpg"
+	get "$name"
+	if grep -q '^single:' "$page"; then get "single/$name"; fi
 done

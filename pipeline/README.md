@@ -22,7 +22,7 @@ Three machines. **Here**: the tables, the site. **The NAS**: the archive, read o
 | 5 | `night.py` | maker | all of the above | `out/<object>_<night>/`: `sum.fit`, `A.jpg` |
 | 6 | `meta.py > meta.json` | maker | `out/` | the shooting data. Copy it to `ASTRO_STATE` |
 | 7 | `to_nas.py --go` | here | `out/*/A.jpg` | `processed/` on the NAS, `delivered.tsv` |
-| 8 | `to_site.py` | here | `processed/`, `meta.json`, `delivered.tsv`, `own.json` | `photos/`, `content/photos/` |
+| 8 | `to_site.py` | here | `processed/`, `raw/`, `meta.json`, `kinds.tsv`, `delivered.tsv`, `own.json` | `photos/`, `photos/single/` (one shot as it came out of the camera, to compare), `content/photos/` |
 | 9 | `tools/deploy` | here | the site | the web server |
 
 What is done is skipped: every step can start again. `to_nas.py` never touches a picture that the owner changed or threw away.

@@ -12,4 +12,4 @@ trap 'rm -f "$sent"' EXIT
 rsync -rc --delete-after --chmod=D755,F644 --out-format='%o %n' public/ "$ASTRO_HOST:$dir/" >"$sent"
 echo "$(grep -c '^send .*[^/]$' "$sent" || true) sent, $(grep -c '^del' "$sent" || true) deleted"
 [ -n "${ASTRO_PURGE:-}" ] || exit 0
-sed -nE 's#^(send|del\.) (photos/[a-z0-9-]+\.jpg)$#https://astro.sindro.me/\2#p' "$sent" | xargs -r $ASTRO_PURGE
+sed -nE 's#^(send|del\.) (photos/(single/)?[a-z0-9-]+\.jpg)$#https://astro.sindro.me/\2#p' "$sent" | xargs -r $ASTRO_PURGE

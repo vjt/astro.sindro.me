@@ -30,6 +30,8 @@ processed: Processed
 download: Download full size
 copy: Copy the shooting data
 copied: Copied
+single: One raw frame
+single_what: "One shot of {{ .shot }}, as it came out of the camera."
 also: Other pictures of the same object
 older: Older
 newer: Newer
