@@ -16,7 +16,7 @@
 {{ $img := resources.Get (printf "photos/%s.jpg" .File.ContentBaseName) }}
 {{ $facts := partial "facts.html" . }}
 <article class="photo">
-  <a class="view zoom" href="{{ $img.RelPermalink }}">
+  <a class="view" href="{{ $img.RelPermalink }}">
   {{- if gt $img.Width 1300 }}{{ $s := $img.Resize "1200x webp q82" }}{{ $l := $img.Resize (printf "%dx webp q82" (int (math.Min 2400 $img.Width))) -}}
     <img src="{{ $l.RelPermalink }}" srcset="{{ $s.RelPermalink }} {{ $s.Width }}w, {{ $l.RelPermalink }} {{ $l.Width }}w" sizes="100vw" width="{{ $l.Width }}" height="{{ $l.Height }}" alt="{{ $o.title }}">
   {{- else -}}
@@ -40,7 +40,7 @@
   <section class="single">
     <h2>{{ T "single" }}</h2>
     <p>{{ T "single_what" (dict "shot" (printf "%s, ISO %v" (partial "exposure.html" .exposure) .iso)) }}</p>
-    <a class="zoom" href="{{ $raw.RelPermalink }}"><img src="{{ $w.RelPermalink }}" width="{{ $w.Width }}" height="{{ $w.Height }}" loading="lazy" alt="{{ $o.title }}, {{ T "single" }}"></a>
+    <a href="{{ $raw.RelPermalink }}"><img src="{{ $w.RelPermalink }}" width="{{ $w.Width }}" height="{{ $w.Height }}" loading="lazy" alt="{{ $o.title }}, {{ T "single" }}"></a>
   </section>
   {{ end }}
   <nav class="step">

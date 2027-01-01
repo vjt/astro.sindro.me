@@ -1,17 +1,10 @@
 /* dark as the place where the pictures were taken; the accent is the red torch that leaves the eyes their night sight */
 :root { color-scheme: dark; --bg: #0b0a0c; --raise: #16141a; --line: #2a2630; --text: #d9d4dc; --dim: #948d9b; --red: #ff6a4d; }
 * { box-sizing: border-box; }
-/* two fingers zoom a picture (.zoom), and start nowhere else: Safari ignores the viewport's user-scalable, not touch-action, which only
-   narrows from parent to child: so what holds a picture is left free */
-:not(:has(.zoom), .zoom, .zoom *) { touch-action: pan-x pan-y; }
-.zoom { touch-action: manipulation; }
-/* while it is larger (photo.js) there is nothing but the picture, and the fingers may close anywhere */
-.near, .near * { touch-action: manipulation; }
-.near body { visibility: hidden; }
-.near .zoom { visibility: visible; }
-html { scroll-behavior: smooth; overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* the page does not zoom: Safari ignores the viewport's user-scalable, not touch-action. Two fingers on a picture put it in a box of its own (photo.js), a tap opens the file */
+html { scroll-behavior: smooth; touch-action: pan-x pan-y; overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-a, button { -webkit-tap-highlight-color: rgb(255 106 77 / .25); }
+a, button { touch-action: pan-x pan-y; -webkit-tap-highlight-color: rgb(255 106 77 / .25); }
 a { color: inherit; text-decoration-color: var(--red); text-underline-offset: .2em; }
 @media (hover: hover) { a:hover { color: var(--red); } .types a:hover, .button:hover { border-color: var(--red); } .button:hover { color: var(--text); } .card:hover img { filter: brightness(1.2); } }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 2px; }
@@ -39,6 +32,8 @@ main > section[id] { padding-top: 2.5rem; scroll-margin-top: 2.5rem; }
 .card .when { color: var(--dim); font-size: .85rem; font-variant-numeric: tabular-nums; }
 main > .photo { padding-inline: 0; }
 .view { display: block; background: #000; }
+.near { position: fixed; inset: 0; z-index: 9; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; background: #000; }
+.near img { display: block; max-width: none; height: auto; transform-origin: 0 0; }
 .view img { display: block; margin: auto; max-width: 100%; width: auto; height: auto; max-height: 86vh; max-height: 86svh; }
 .about { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem 3rem; padding-block: 2rem; }
 .about p { margin: 0 0 1rem; color: var(--dim); }
