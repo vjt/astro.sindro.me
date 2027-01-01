@@ -30,13 +30,14 @@ What is done is skipped: every step can start again. `to_nas.py` never touches a
 ## What `night.py` does to a picture
 
 1. Finds what the telescope looked at, from the stars: the raw pictures do not say it.
-2. Takes away the darks that were as warm as the pictures, with their exposure and ISO, from any night, and the flats of the same night. Aligns the frames on the stars, adds them up and rejects what is in one frame only.
-3. Solves the sum, cuts the edges, takes the light of the sky away, sets the colours from the catalogue of the stars.
-4. Measures black and middle of the stretch **before** the denoise, and writes them to `stretch.txt`: how bright a picture comes must not depend on how clean it is.
-5. Takes the noise away with GraXpert's network, while the picture is still linear.
-6. Stretches, adds a little saturation, writes `A.jpg`.
+2. Takes away the darks that were as warm as the pictures, with their exposure and ISO, from any night, and the flats of the same night. Aligns the frames on the stars.
+3. Takes away the fixed pattern of the sensor (`pattern.py`), which the drift of the stars would drag into streaks. It comes from the frames themselves, not aligned: a first sum says what is sky, the mean of what is left is the pattern. Each exposure has its own, because each has its own master dark. It needs three frames of one exposure, four in all, and a drift wider than a star; where there is less, there are no streaks either. Then it aligns the frames again, adds them up and rejects what is in one frame only.
+4. Solves the sum, cuts the edges, takes the light of the sky away, sets the colours from the catalogue of the stars.
+5. Measures black and middle of the stretch **before** the denoise, and writes them to `stretch.txt`: how bright a picture comes must not depend on how clean it is.
+6. Takes the noise away with GraXpert's network, while the picture is still linear.
+7. Stretches, adds a little saturation, writes `A.jpg`.
 
-`night.py again [folder ...]` does steps 3 to 6 again. To change the look of one picture, edit its `stretch.txt` and do that.
+`night.py again [folder ...]` does steps 4 to 7 again. To change the look of one picture, edit its `stretch.txt` and do that.
 
 ## GraXpert
 
