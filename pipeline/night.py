@@ -6,7 +6,7 @@ places.tsv (path, RA hours, Dec, width of the field in degrees, focal length) an
 import collections, datetime as dt, json, math, os, re, shutil, subprocess, sys, threading, time, traceback
 from concurrent.futures import ThreadPoolExecutor
 AT = '/userdata/ai/astro'; RAW = AT + '/raw/'; OUT = AT + '/out'; GUARD = '/userdata/jobs/GUARD.astro'; PIXEL = {'Canon EOS 6D': 6.54, 'Canon EOS 7D': 4.29}; LAT, LON = 42, 13
-sys.path.insert(0, AT + '/graxpert'); import fits; CLIP, SKY = float(os.environ.get('CLIP', 0.75)), 0.07  # how far under the sky black begins, in sigmas of its noise; how bright the sky comes out
+sys.path.insert(0, AT + '/graxpert'); import fits, pattern; CLIP, SKY = float(os.environ.get('CLIP', 0.75)), 0.07  # how far under the sky black begins, in sigmas of its noise; how bright the sky comes out
 env = dict(os.environ, HOME=AT + '/home'); lock = threading.Lock(); only = sys.argv[1] if len(sys.argv) > 1 else ''
 def siril(where, script, limit=1800, log=None):
     with open(where + '/s.ssf', 'w') as f: f.write('requires 1.4.0\n' + script)
@@ -156,13 +156,16 @@ def picture(group, what, names, night):
             darks = darks_for(lights); flats = flats_for(lights[0]); offset = f'"-bias=={OFFSET.get(lights[0].model)}"'
             if darks: s += put(f'dark{n}_', darks) + f'stack dark{n}_ rej 3 3 -nonorm -out={w}/mdark{n}\n'
             if flats: s += put(f'flat{n}_', flats) + f'calibrate flat{n}_ {offset}\nstack pp_flat{n}_ rej 3 3 -norm=mul -out={w}/mflat{n}\n'
-            how = (f' -dark={w}/mdark{n} -cc=dark' if darks else f' {offset}' if flats else '') + (f' -flat={w}/mflat{n} -equalize_cfa' if flats else '') + ' -cfa -debayer\n'
-            if len(lights) > 1: s += put(f'light{n}_', lights) + f'calibrate light{n}_' + how + f'seqsubsky pp_light{n}_ 1\n'; seqs.append(f'bkg_pp_light{n}_')
-            else: s += put(f'light{n}_', lights) + f'calibrate_single light{n}_00001' + how + f'load pp_light{n}_00001\nsubsky 1\nsave {w}/alone/{n:04d}\n'; seqs = ['one_']; os.makedirs(w + '/alone', exist_ok=True)  # for Siril one file is no sequence; the sets are then all of one frame, together they are one
+            how = (f' -dark={w}/mdark{n} -cc=dark' if darks else f' {offset}' if flats else '') + (f' -flat={w}/mflat{n} -equalize_cfa' if flats else '') + ' -cfa'
+            if len(lights) > 1: s += put(f'light{n}_', lights) + f'calibrate light{n}_' + how + '\n'; seqs.append(f'bkg_rgb_pp_light{n}_')
+            else: s += put(f'light{n}_', lights) + f'calibrate_single light{n}_00001' + how + f' -debayer\nload pp_light{n}_00001\nsubsky 1\nsave {w}/alone/{n:04d}\n'; seqs = ['one_']; os.makedirs(w + '/alone', exist_ok=True)  # for Siril one file is no sequence; the sets are then all of one frame, together they are one
             notes.append(f'{len(lights)}x{exp:g}s ISO{iso} darks {len(darks)} flats {len(flats)}')
-        seq = seqs[0]
+        seq = 'all' if len(seqs) > 1 else seqs[0]
+        def coloured(pats=()): return f'cd {w}/process\n' + ''.join(f'calibrate pp_light{n}_' + (f' -dark={w}/pat{n}' if n in pats else '') + f' -cfa -debayer -prefix=rgb_\nseqsubsky rgb_pp_light{n}_ 1\n' for n in range(len(seqs))) + ('merge ' + ' '.join(seqs) + ' all\n' if len(seqs) > 1 else '')
         if seq == 'one_': s += f'cd {w}/alone\nconvert one_ -out={w}/process\ncd {w}/process\n'  # only now: every `stack` before it writes down the sequences it sees, short as they are
-        if len(seqs) > 1: s += 'merge ' + ' '.join(seqs) + ' all\n'; seq = 'all'
+        else:
+            ok, text = siril(w, s + coloured() + f'register {seq} -2pass\n', 3600, log); assert ok, 'the frames: ' + text[-300:]
+            pats = pattern.find(w, seq, [len(v) for v in sets.values()], siril, log); notes.append(f'pattern of the sensor from sets {pats}' if pats else 'no pattern'); s = coloured(pats) if pats else f'cd {w}/process\n'
         total = sum(map(len, sets.values())); strict = ' -filter-wfwhm=2.5k -filter-round=2.5k' if total >= 8 else ''
         s += f'register {seq} -2pass\nseqapplyreg {seq}{strict} -framing=min\nstack r_{seq} rej 3 3 -norm=addscale -output_norm -rgb_equal -weight={"noise" if len(seqs) > 1 else "wfwhm"} -32b -out={folder}/sum\n'
         ok, text = siril(w, s, 3600, log); at = group[len(group) // 2].at
