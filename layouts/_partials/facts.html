@@ -4,6 +4,7 @@
 {{- with $p.place }}{{ $f = $f | append (dict "k" (T "place") "v" .) }}{{ end -}}
 {{- with $p.telescope }}{{ $t := . }}{{ with $p.optics }}{{ $t = printf "%s + %s" $t . }}{{ end }}{{ $f = $f | append (dict "k" (T "telescope") "v" $t) }}{{ end -}}
 {{- with $p.focal }}{{ $f = $f | append (dict "k" (T "focal") "v" (printf "%v mm, f/%s" . (strings.TrimSuffix ".0" (printf "%.1f" (div (float .) $p.aperture))))) }}{{ end -}}
+{{- with $p.mount }}{{ $f = $f | append (dict "k" (T "mount") "v" .) }}{{ end -}}
 {{- with $p.camera }}{{ $f = $f | append (dict "k" (T "camera") "v" .) }}{{ end -}}
 {{- with $p.frames }}
   {{- $l := slice }}{{ range . }}{{ $x := printf "%s, ISO %v" (partial "exposure.html" .exposure) .iso }}{{ with .n }}{{ if gt . 1 }}{{ $x = printf "%v × %s" . $x }}{{ end }}{{ end }}{{ $l = $l | append $x }}{{ end -}}

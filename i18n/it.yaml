@@ -15,6 +15,7 @@ year: Anno
 constellation: Costellazione
 telescope: Telescopio
 focal: Focale
+mount: Montatura
 camera: Camera
 frames: Pose
 used: "{{ .used }} su {{ .taken }} usate"

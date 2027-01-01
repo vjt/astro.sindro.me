@@ -13,6 +13,7 @@ def slug(o): return 'ngc404' if 'NGC 404' in o else re.sub(r'^(M|NGC |IC )(\d+).
 def tube(night, focal):
     if night < '2020': return 'Celestron C11', 280, None
     return 'TEC 160 FL', 160, 'TEC 0.9x' if focal < 1050 else 'Tele Vue Powermate 2x' if focal > 2000 else None
+def mount(night): return 'Sky-Watcher EQ6' if night < '2018-07-09' else 'Avalon M-Uno'  # the day of its invoice
 def stack(key, night):
     m = meta[key]; f = float(m['focal']); t, a, x = tube(night, f); ra, dec = m['centre']; h, mi, s = ra.split(); d, dm, ds = dec.split()
     r = dict(telescope=t, aperture=a, focal=round(f), scale=float(m['scale']), camera=m['camera'], ra=f'{h}h {mi}m {float(s):.0f}s', dec=f'{d.replace("-", "−")}° {dm}′ {float(ds):.0f}″', frames=[dict(n=g['n'], exposure=g['exp'], iso=g['iso']) for g in m['groups']])
@@ -65,7 +66,7 @@ def one(j):
     if r.get('scale'): r['field'] = [round(w * r['scale'] / 60, 1), round(h * r['scale'] / 60, 1)] if year == 2026 else None
     if night in PLACE: r['place'] = PLACE[night]
     r = {k: v for k, v in r.items() if v is not None}
-    fm = dict(date=night if len(night) > 4 else f'{night}-01-01', **({} if len(night) > 4 else dict(year_only=True)), objects=[o], processed=year, **r)
+    fm = dict(date=night if len(night) > 4 else f'{night}-01-01', **({} if len(night) > 4 else dict(year_only=True)), objects=[o], processed=year, mount=mount(night), **r)
     md = f'{SITE}content/photos/{s}.md'
     if '--data' in sys.argv or not os.path.exists(md): open(md, 'w').write('---\n' + ''.join(f'{k}: {v if k == "date" else json.dumps(v, ensure_ascii=False)}\n' for k, v in fm.items()) + '---\n')
 with cf.ThreadPoolExecutor(4) as pool: list(pool.map(one, jobs))
