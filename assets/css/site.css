@@ -1,10 +1,12 @@
 /* dark as the place where the pictures were taken; the accent is the red torch that leaves the eyes their night sight */
 :root { color-scheme: dark; --bg: #0b0a0c; --raise: #16141a; --line: #2a2630; --text: #d9d4dc; --dim: #948d9b; --red: #ff6a4d; }
 * { box-sizing: border-box; }
-/* the page does not zoom: Safari ignores the viewport's user-scalable, not touch-action. A tap on a picture opens the file, and that one zooms */
+/* the lists do not zoom: Safari ignores the viewport's user-scalable, not touch-action */
 html { scroll-behavior: smooth; touch-action: pan-x pan-y; overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 a, button { touch-action: pan-x pan-y; -webkit-tap-highlight-color: rgb(255 106 77 / .25); }
+/* the page of a picture does, with the two fingers of the browser; all of it, or who has zoomed in cannot zoom out with a finger on the text */
+html:has(.view), html:has(.view) :is(a, button) { touch-action: manipulation; }
 a { color: inherit; text-decoration-color: var(--red); text-underline-offset: .2em; }
 @media (hover: hover) { a:hover { color: var(--red); } .types a:hover, .button:hover { border-color: var(--red); } .button:hover { color: var(--text); } .card:hover img { filter: brightness(1.2); } }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 2px; }

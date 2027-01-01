@@ -2,7 +2,7 @@
 <html lang="{{ site.Language.Lang }}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1{{ if not .IsPage }}, maximum-scale=1, user-scalable=no{{ end }}, viewport-fit=cover">
 <title>{{ block "title" . }}{{ site.Title }}{{ end }}</title>
 {{ block "meta" . }}<meta name="description" content="{{ T "intro" }}">
 <meta property="og:type" content="website">
